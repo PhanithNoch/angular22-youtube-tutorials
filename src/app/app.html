@@ -1,2 +1,15 @@
+<div class="container">
+    <h2>Task Manager</h2>Remain Tasks {{remainTasks()}}
 
-<router-outlet />
+    <input (keyup.enter)="addTask()" type="text" [(ngModel)]="newTask" placeholder="Add Todo"> <button (click)="addTask()">Add </button>
+    {{newTask}}
+    <!-- Build-in control flow -->
+     
+    <ul>
+        @for (tk of tasks(); track $index) {
+        <li>{{tk.title}} <input type="checkbox" (change)="toggleTask(tk.id)" [checked] = "tk.isDone"> <button (click)="remove(tk.id)">Remove</button></li>
+
+        }
+    </ul>
+  
+</div>

@@ -1,72 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, signal} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Navbar } from './navbar/navbar';
-import { AuthService } from './auth-service';
-
+import { FormsModule } from '@angular/forms';
 @Component({
-  imports: [RouterOutlet, CommonModule, Navbar],
+  imports: [RouterOutlet,FormsModule],
   selector: 'app-root',
-  // styleUrl: './app.css',
-  styles:`
-  h2{
-    color: red;
-  }
-  `,
-  template: `
-  <!-- Legacy Angular -->
-  <!-- <div *ngIf="isLoggedIn">Welcoem to Dashboard</div> -->
-<app-navbar/>
-
-  @if (isLoggedIn) {
-    <div>Welcome to Dashboard</div>
-  }
-  @else {
-    <div>Login required</div>
-  }
-
-  <button (click)="authService.login()">Login</button>
-
-  <!-- *ngFor -->
-<h2>Products List</h2>
-  @for (product of products; track $index) {
-    <p>{{product}}</p>
-  }
-  
-
-  <h2>Hello {{name}}</h2>
-  <h3>Count {{count()}}</h3>
-  <button (click)="increment()">Increment</button>
-  <button (click)="reset()">Reset</button>
-  `,
+  styleUrl: './app.css',
+  templateUrl:"./app.html",
 })
 export class App {
-  protected readonly title = signal('my-first-app');
-  protected name:string = "Phanith";
+  newTask:string = "";
+  tasks = signal([
+    {id:1,title:"Deploy website",isDone:false},
+    {id:2,title:"Drink Coffee",isDone:true},
+  ]);
 
-  isLoggedIn:boolean = true;
-
-  count = signal<number>(0);
-
-    private authService = inject(AuthService)
+  remainTasks = computed(()=> this.tasks().filter((task)=> !task.isDone).length);
 
 
-  increment(){
-    this.count.update((value)=> value + 1);
+  addTask(){
+    if(this.newTask != ""){
+     this.tasks.update((tasks)=>  [...tasks,{id:Date.now(),title:this.newTask,isDone:false}]);
+     this.newTask = "";
+    }
+
+    
   }
 
-  reset(){
-    this.count.set(0);
+  toggleTask(id:number){
+    this.tasks.update((tasks)=> tasks.map((task)=> task.id == id ? {...task,isDone: !task.isDone}: task));
+
+    console.log(this.tasks());
   }
 
-  products:any[] = [
-    'MacBook',
-    "Windows",
-    "IPhone"
-  ];
-
-  
-
-
+  remove(id:number){
+  this.tasks.update((tasks)=> {
+    return tasks.filter((tk)=> tk.id != id);
+  });
+  }
   
 }
