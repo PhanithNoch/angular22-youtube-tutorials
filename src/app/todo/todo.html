@@ -1,0 +1,14 @@
+
+
+
+<div class="container">
+    <ul>
+    @for (tk of todos(); track $index) {
+        <a [routerLink]="['/todo-detail',tk.id]">
+
+   
+        <li >{{tk.title}} <input type="checkbox" [checked] = "tk.completed"></li>
+      </a>
+    }
+    </ul>
+</div>
